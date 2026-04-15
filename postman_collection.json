@@ -1,0 +1,168 @@
+{
+  "info": {
+    "name": "Product API - Tests",
+    "description": "Collection de tests pour l'API REST avec filtres",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. GET /api/products - Tous les produits",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/products",
+        "description": "Retourne tous les produits (200 OK)"
+      },
+      "response": [
+        {
+          "name": "200 OK - Liste de 5 produits",
+          "status": "OK",
+          "code": 200,
+          "body": "[{\"id\":1,\"name\":\"Laptop\",\"category\":\"Informatique\",\"price\":5000.0,\"quantity\":5},{\"id\":2,\"name\":\"Souris\",\"category\":\"Informatique\",\"price\":100.0,\"quantity\":20},{\"id\":3,\"name\":\"Chaise\",\"category\":\"Mobilier\",\"price\":800.0,\"quantity\":10},{\"id\":4,\"name\":\"Table\",\"category\":\"Mobilier\",\"price\":1500.0,\"quantity\":2},{\"id\":5,\"name\":\"Casque\",\"category\":\"Informatique\",\"price\":300.0,\"quantity\":15}]"
+        }
+      ]
+    },
+    {
+      "name": "2. GET /api/products/filter?category=Informatique",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/products/filter?category=Informatique",
+        "description": "Filtrer par catégorie Informatique"
+      },
+      "response": [
+        {
+          "name": "200 OK - Produits Informatique",
+          "status": "OK",
+          "code": 200,
+          "body": "[{\"id\":1,\"name\":\"Laptop\",\"category\":\"Informatique\",\"price\":5000.0,\"quantity\":5},{\"id\":2,\"name\":\"Souris\",\"category\":\"Informatique\",\"price\":100.0,\"quantity\":20},{\"id\":5,\"name\":\"Casque\",\"category\":\"Informatique\",\"price\":300.0,\"quantity\":15}]"
+        }
+      ]
+    },
+    {
+      "name": "3. GET /api/products/filter?maxPrice=1000",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/products/filter?maxPrice=1000",
+        "description": "Filtrer par prix max 1000"
+      },
+      "response": [
+        {
+          "name": "200 OK - Produits <= 1000",
+          "status": "OK",
+          "code": 200,
+          "body": "[{\"id\":2,\"name\":\"Souris\",\"category\":\"Informatique\",\"price\":100.0,\"quantity\":20},{\"id\":3,\"name\":\"Chaise\",\"category\":\"Mobilier\",\"price\":800.0,\"quantity\":10},{\"id\":5,\"name\":\"Casque\",\"category\":\"Informatique\",\"price\":300.0,\"quantity\":15}]"
+        }
+      ]
+    },
+    {
+      "name": "4. GET /api/products/filter?category=Informatique&maxPrice=500",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/products/filter?category=Informatique&maxPrice=500",
+        "description": "Filtre combiné: Informatique ET prix <= 500"
+      },
+      "response": [
+        {
+          "name": "200 OK - Produits filtrés",
+          "status": "OK",
+          "code": 200,
+          "body": "[{\"id\":2,\"name\":\"Souris\",\"category\":\"Informatique\",\"price\":100.0,\"quantity\":20},{\"id\":5,\"name\":\"Casque\",\"category\":\"Informatique\",\"price\":300.0,\"quantity\":15}]"
+        }
+      ]
+    },
+    {
+      "name": "5. GET /api/products/search?name=lap",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/products/search?name=lap",
+        "description": "Recherche par nom partiel (case insensitive)"
+      },
+      "response": [
+        {
+          "name": "200 OK - Produit trouvé",
+          "status": "OK",
+          "code": 200,
+          "body": "[{\"id\":1,\"name\":\"Laptop\",\"category\":\"Informatique\",\"price\":5000.0,\"quantity\":5}]"
+        }
+      ]
+    },
+    {
+      "name": "6. GET /api/products/filter (aucun filtre)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/products/filter",
+        "description": "Aucun filtre - retourne toute la liste"
+      },
+      "response": [
+        {
+          "name": "200 OK - Tous les produits",
+          "status": "OK",
+          "code": 200,
+          "body": "[{\"id\":1,\"name\":\"Laptop\",\"category\":\"Informatique\",\"price\":5000.0,\"quantity\":5},{\"id\":2,\"name\":\"Souris\",\"category\":\"Informatique\",\"price\":100.0,\"quantity\":20},{\"id\":3,\"name\":\"Chaise\",\"category\":\"Mobilier\",\"price\":800.0,\"quantity\":10},{\"id\":4,\"name\":\"Table\",\"category\":\"Mobilier\",\"price\":1500.0,\"quantity\":2},{\"id\":5,\"name\":\"Casque\",\"category\":\"Informatique\",\"price\":300.0,\"quantity\":15}]"
+        }
+      ]
+    },
+    {
+      "name": "7. GET /api/products/filter?category=NonExistant",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/products/filter?category=NonExistant",
+        "description": "Aucun résultat - liste vide"
+      },
+      "response": [
+        {
+          "name": "200 OK - Liste vide",
+          "status": "OK",
+          "code": 200,
+          "body": "[]"
+        }
+      ]
+    },
+    {
+      "name": "8. GET /api/products/filter?maxPrice=-10",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/products/filter?maxPrice=-10",
+        "description": "maxPrice < 0 - Bad Request"
+      },
+      "response": [
+        {
+          "name": "400 Bad Request",
+          "status": "Bad Request",
+          "code": 400
+        }
+      ]
+    },
+    {
+      "name": "9. GET /api/products/sort?by=price",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/products/sort?by=price",
+        "description": "Tri croissant par prix"
+      },
+      "response": [
+        {
+          "name": "200 OK - Produits triés par prix",
+          "status": "OK",
+          "code": 200,
+          "body": "[{\"id\":2,\"name\":\"Souris\",\"category\":\"Informatique\",\"price\":100.0,\"quantity\":20},{\"id\":5,\"name\":\"Casque\",\"category\":\"Informatique\",\"price\":300.0,\"quantity\":15},{\"id\":3,\"name\":\"Chaise\",\"category\":\"Mobilier\",\"price\":800.0,\"quantity\":10},{\"id\":4,\"name\":\"Table\",\"category\":\"Mobilier\",\"price\":1500.0,\"quantity\":2},{\"id\":1,\"name\":\"Laptop\",\"category\":\"Informatique\",\"price\":5000.0,\"quantity\":5}]"
+        }
+      ]
+    },
+    {
+      "name": "10. GET /api/products/sort?by=name",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/products/sort?by=name",
+        "description": "Tri alphabétique par nom"
+      },
+      "response": [
+        {
+          "name": "200 OK - Produits triés par nom",
+          "status": "OK",
+          "code": 200,
+          "body": "[{\"id\":1,\"name\":\"Laptop\",\"category\":\"Informatique\",\"price\":5000.0,\"quantity\":5},{\"id\":5,\"name\":\"Casque\",\"category\":\"Informatique\",\"price\":300.0,\"quantity\":15},{\"id\":3,\"name\":\"Chaise\",\"category\":\"Mobilier\",\"price\":800.0,\"quantity\":10},{\"id\":4,\"name\":\"Table\",\"category\":\"Mobilier\",\"price\":1500.0,\"quantity\":2},{\"id\":2,\"name\":\"Souris\",\"category\":\"Informatique\",\"price\":100.0,\"quantity\":20}]"
+        }
+      ]
+    }
+  ]
+}

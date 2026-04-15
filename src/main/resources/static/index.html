@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Produits</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .filters-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .filters-card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filters-card h2::before {
+            content: '🔍';
+        }
+
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 8px 15px;
+            font-size: 0.85rem;
+        }
+
+        .btn-group-sm {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .products-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .products-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .products-header h2 {
+            color: #333;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .products-header h2::before {
+            content: '📦';
+        }
+
+        .products-count {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-left: 4px solid #667eea;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .product-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .product-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .product-info span {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .product-info span:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .price-value {
+            color: #667eea;
+            font-size: 1.1rem;
+        }
+
+        .category-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .category-informatique {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .category-mobilier {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .category-default {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state span {
+            font-size: 4rem;
+            display: block;
+            margin-bottom: 20px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #667eea;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c62828;
+        }
+
+        .success-message {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2e7d32;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            color: #333;
+            font-size: 1.3rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+            padding: 5px;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .category-select-inline {
+            padding: 6px 10px;
+            border: 1px solid #667eea;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            background: white;
+            cursor: pointer;
+            min-width: 120px;
+        }
+
+        .category-select-inline:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .categories-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .categories-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .categories-section h2::before {
+            content: '🏷️';
+        }
+
+        .categories-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .category-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            border-radius: 25px;
+            font-weight: 600;
+        }
+
+        .category-item.informatique {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .category-item.mobilier {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .category-item.autre {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .category-item .delete-cat-btn {
+            background: rgba(235, 51, 73, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .category-item .delete-cat-btn:hover {
+            background: rgba(235, 51, 73, 0.4);
+        }
+
+        .add-category-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .add-category-form input {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .add-category-form input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .filter-row {
+                flex-direction: column;
+            }
+
+            .filter-group {
+                width: 100%;
+            }
+
+            .btn-group {
+                width: 100%;
+            }
+
+            .btn {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Gestion des Produits</h1>
+            <p>API REST Spring Boot avec filtres dynamiques</p>
+        </header>
+
+        <div class="categories-section">
+            <h2>Gestion des catégories</h2>
+            <div class="categories-list" id="categoriesList"></div>
+            <div class="add-category-form">
+                <input type="text" id="newCategoryInput" placeholder="Nouvelle catégorie (Ex: Électronique)">
+                <button class="btn btn-success" onclick="addCategory()">Ajouter catégorie</button>
+            </div>
+        </div>
+
+        <div class="filters-card">
+            <h2>Filtres de recherche</h2>
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label for="idFilter">Filtrer par ID</label>
+                    <input type="number" id="idFilter" placeholder="Ex: 1" min="1">
+                </div>
+
+                <div class="filter-group">
+                    <label for="categoryFilter">Catégorie</label>
+                    <select id="categoryFilter">
+                        <option value="">Toutes les catégories</option>
+                        <option value="Informatique">Informatique</option>
+                        <option value="Mobilier">Mobilier</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="maxPriceFilter">Prix maximum (€)</label>
+                    <input type="number" id="maxPriceFilter" placeholder="Ex: 1000" min="0">
+                </div>
+
+                <div class="filter-group">
+                    <label for="nameSearch">Recherche par nom</label>
+                    <input type="text" id="nameSearch" placeholder="Ex: lap">
+                </div>
+
+                <div class="filter-group">
+                    <label for="sortBy">Tri</label>
+                    <select id="sortBy">
+                        <option value="">Aucun tri</option>
+                        <option value="price">Prix (croissant)</option>
+                        <option value="name">Nom (alphabétique)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="btn-group" style="margin-top: 20px;">
+                <button class="btn btn-primary" onclick="applyFilters()">Appliquer les filtres</button>
+                <button class="btn btn-secondary" onclick="resetFilters()">Réinitialiser</button>
+                <button class="btn btn-success" onclick="openAddModal()">➕ Ajouter un produit</button>
+            </div>
+        </div>
+
+        <div class="products-card">
+            <div class="products-header">
+                <h2>Liste des produits</h2>
+                <span class="products-count" id="productsCount">0 produits</span>
+            </div>
+
+            <div id="productsContainer">
+                <div class="loading">Chargement</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Ajouter/Modifier -->
+    <div id="productModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Ajouter un produit</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modalMessage"></div>
+            <form id="productForm" onsubmit="handleFormSubmit(event)">
+                <input type="hidden" id="productId">
+                <div class="form-group">
+                    <label for="productName">Nom *</label>
+                    <input type="text" id="productName" required placeholder="Ex: Laptop">
+                </div>
+                <div class="form-group">
+                    <label for="productCategory">Catégorie *</label>
+                    <select id="productCategory" required>
+                        <option value="">Sélectionner...</option>
+                        <option value="Informatique">Informatique</option>
+                        <option value="Mobilier">Mobilier</option>
+                        <option value="Autre">Autre</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="productPrice">Prix (€) *</label>
+                    <input type="number" id="productPrice" step="0.01" min="0" required placeholder="Ex: 999.99">
+                </div>
+                <div class="form-group">
+                    <label for="productQuantity">Quantité *</label>
+                    <input type="number" id="productQuantity" min="0" required placeholder="Ex: 10">
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary" id="submitBtn">Enregistrer</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Annuler</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api/products';
+        let allProducts = [];
+        let categories = ['Informatique', 'Mobilier', 'Autre'];
+
+        async function fetchProducts(url) {
+            try {
+                const response = await fetch(url);
+                if (response.status === 400) {
+                    showError('Prix maximum invalide (doit être >= 0)');
+                    return [];
+                }
+                if (!response.ok) {
+                    throw new Error('Erreur lors du chargement');
+                }
+                return await response.json();
+            } catch (error) {
+                showError('Erreur de connexion au serveur');
+                console.error(error);
+                return [];
+            }
+        }
+
+        function showError(message) {
+            const container = document.getElementById('productsContainer');
+            container.innerHTML = `<div class="error-message">⚠️ ${message}</div>`;
+        }
+
+        function showSuccess(message) {
+            const container = document.getElementById('productsContainer');
+            const existingMsg = container.querySelector('.success-message');
+            if (existingMsg) existingMsg.remove();
+
+            const msg = document.createElement('div');
+            msg.className = 'success-message';
+            msg.textContent = '✅ ' + message;
+            container.insertBefore(msg, container.firstChild);
+            setTimeout(() => msg.remove(), 3000);
+        }
+
+        function showCategorySuccess(message) {
+            const container = document.getElementById('categoriesList');
+            const existingMsg = container.parentElement.querySelector('.cat-success');
+            if (existingMsg) existingMsg.remove();
+
+            const msg = document.createElement('div');
+            msg.className = 'success-message cat-success';
+            msg.style.marginTop = '10px';
+            msg.textContent = '✅ ' + message;
+            container.parentElement.insertBefore(msg, container.nextSibling);
+            setTimeout(() => msg.remove(), 3000);
+        }
+
+        async function loadAllProducts() {
+            allProducts = await fetchProducts(API_BASE);
+            renderProducts(allProducts);
+            renderCategories();
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('categoriesList');
+            const categoryFilter = document.getElementById('categoryFilter');
+            const productCategory = document.getElementById('productCategory');
+
+            // Render categories list with delete buttons
+            container.innerHTML = categories.map(cat => `
+                <div class="category-item ${cat.toLowerCase()}">
+                    <span>${cat}</span>
+                    ${cat !== 'Informatique' && cat !== 'Mobilier' && cat !== 'Autre' ? `
+                        <button class="delete-cat-btn" onclick="deleteCategory('${cat}')" title="Supprimer">×</button>
+                    ` : ''}
+                </div>
+            `).join('');
+
+            // Update category filter dropdown
+            const currentValue = categoryFilter.value;
+            categoryFilter.innerHTML = '<option value="">Toutes les catégories</option>' +
+                categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+            categoryFilter.value = currentValue;
+
+            // Update product category dropdown in modal
+            const modalSelect = document.getElementById('productCategory');
+            const modalCurrentValue = modalSelect.value;
+            modalSelect.innerHTML = '<option value="">Sélectionner...</option>' +
+                categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+            modalSelect.value = modalCurrentValue;
+        }
+
+        function renderProducts(products) {
+            const container = document.getElementById('productsContainer');
+            const countEl = document.getElementById('productsCount');
+
+            countEl.textContent = `${products.length} produit${products.length !== 1 ? 's' : ''}`;
+
+            if (products.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <span>📭</span>
+                        <h3>Aucun produit trouvé</h3>
+                        <p>Essayez de modifier vos filtres de recherche</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="products-grid">
+                    ${products.map(product => `
+                        <div class="product-card">
+                            <h3>${escapeHtml(product.name)}</h3>
+                            <div class="product-info">
+                                <span>
+                                    <span class="info-label">ID</span>
+                                    <span class="info-value">#${product.id}</span>
+                                </span>
+                                <span>
+                                    <span class="info-label">Catégorie</span>
+                                    <span class="info-value">
+                                        <select class="category-select-inline category-${product.category.toLowerCase()}"
+                                                onchange="changeProductCategory(${product.id}, this.value)">
+                                            ${categories.map(cat => `
+                                                <option value="${cat}" ${product.category === cat ? 'selected' : ''}>${cat}</option>
+                                            `).join('')}
+                                        </select>
+                                    </span>
+                                </span>
+                                <span>
+                                    <span class="info-label">Prix</span>
+                                    <span class="info-value price-value">${product.price.toFixed(2)} €</span>
+                                </span>
+                                <span>
+                                    <span class="info-label">Quantité</span>
+                                    <span class="info-value">${product.quantity} unité${product.quantity !== 1 ? 's' : ''}</span>
+                                </span>
+                            </div>
+                            <div class="product-actions">
+                                <button class="btn btn-warning btn-sm" onclick="openEditModal(${product.id})">✏️ Modifier</button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteProduct(${product.id})">🗑️ Supprimer</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        async function applyFilters() {
+            const idFilter = document.getElementById('idFilter').value;
+            const category = document.getElementById('categoryFilter').value;
+            const maxPrice = document.getElementById('maxPriceFilter').value;
+            const nameSearch = document.getElementById('nameSearch').value;
+            const sortBy = document.getElementById('sortBy').value;
+
+            let products = [...allProducts];
+
+            // Filtre par ID
+            if (idFilter) {
+                products = products.filter(p => p.id === parseInt(idFilter));
+            }
+
+            // Filtre par catégorie
+            if (category) {
+                products = products.filter(p => p.category === category);
+            }
+
+            // Filtre par prix max
+            if (maxPrice) {
+                if (parseFloat(maxPrice) < 0) {
+                    showError('Prix maximum invalide (doit être >= 0)');
+                    return;
+                }
+                products = products.filter(p => p.price <= parseFloat(maxPrice));
+            }
+
+            // Recherche par nom
+            if (nameSearch) {
+                products = products.filter(p => p.name.toLowerCase().includes(nameSearch.toLowerCase()));
+            }
+
+            // Tri
+            if (sortBy) {
+                products.sort((a, b) => {
+                    if (sortBy === 'price') return a.price - b.price;
+                    if (sortBy === 'name') return a.name.localeCompare(b.name);
+                    return 0;
+                });
+            }
+
+            renderProducts(products);
+        }
+
+        async function resetFilters() {
+            document.getElementById('idFilter').value = '';
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('maxPriceFilter').value = '';
+            document.getElementById('nameSearch').value = '';
+            document.getElementById('sortBy').value = '';
+
+            await loadAllProducts();
+        }
+
+        // Modal functions
+        function openAddModal() {
+            document.getElementById('modalTitle').textContent = 'Ajouter un produit';
+            document.getElementById('productForm').reset();
+            document.getElementById('productId').value = '';
+            document.getElementById('modalMessage').innerHTML = '';
+            document.getElementById('productModal').style.display = 'flex';
+        }
+
+        async function openEditModal(id) {
+            const product = allProducts.find(p => p.id === id);
+            if (!product) return;
+
+            document.getElementById('modalTitle').textContent = 'Modifier le produit';
+            document.getElementById('productId').value = product.id;
+            document.getElementById('productName').value = product.name;
+            document.getElementById('productCategory').value = product.category;
+            document.getElementById('productPrice').value = product.price;
+            document.getElementById('productQuantity').value = product.quantity;
+            document.getElementById('modalMessage').innerHTML = '';
+            document.getElementById('productModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('productModal').style.display = 'none';
+        }
+
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+
+            const id = document.getElementById('productId').value;
+            const product = {
+                name: document.getElementById('productName').value,
+                category: document.getElementById('productCategory').value,
+                price: parseFloat(document.getElementById('productPrice').value),
+                quantity: parseInt(document.getElementById('productQuantity').value)
+            };
+
+            try {
+                const url = id ? `${API_BASE}/${id}` : API_BASE;
+                const method = id ? 'PUT' : 'POST';
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(product)
+                });
+
+                if (response.ok) {
+                    showSuccess(id ? 'Produit modifié avec succès' : 'Produit ajouté avec succès');
+                    closeModal();
+                    await loadAllProducts();
+                } else {
+                    showError('Erreur lors de l\'enregistrement');
+                }
+            } catch (error) {
+                showError('Erreur de connexion au serveur');
+                console.error(error);
+            }
+        }
+
+        async function deleteProduct(id) {
+            if (!confirm('Êtes-vous sûr de vouloir supprimer ce produit ?')) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok || response.status === 204) {
+                    showSuccess('Produit supprimé avec succès');
+                    await loadAllProducts();
+                } else {
+                    showError('Erreur lors de la suppression');
+                }
+            } catch (error) {
+                showError('Erreur de connexion au serveur');
+                console.error(error);
+            }
+        }
+
+        async function changeProductCategory(id, newCategory) {
+            const product = allProducts.find(p => p.id === id);
+            if (!product) return;
+
+            const updatedProduct = { ...product, category: newCategory };
+
+            try {
+                const response = await fetch(`${API_BASE}/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(updatedProduct)
+                });
+
+                if (response.ok) {
+                    showSuccess('Catégorie mise à jour');
+                    await loadAllProducts();
+                } else {
+                    showError('Erreur lors de la mise à jour de la catégorie');
+                }
+            } catch (error) {
+                showError('Erreur de connexion au serveur');
+                console.error(error);
+            }
+        }
+
+        function addCategory() {
+            const input = document.getElementById('newCategoryInput');
+            const newCat = input.value.trim();
+
+            if (!newCat) {
+                showError('Veuillez saisir un nom de catégorie');
+                return;
+            }
+
+            if (categories.includes(newCat)) {
+                showError('Cette catégorie existe déjà');
+                return;
+            }
+
+            categories.push(newCat);
+            input.value = '';
+            showCategorySuccess(`Catégorie "${newCat}" ajoutée`);
+            renderCategories();
+        }
+
+        function deleteCategory(catName) {
+            if (['Informatique', 'Mobilier', 'Autre'].includes(catName)) {
+                showError('Impossible de supprimer une catégorie par défaut');
+                return;
+            }
+
+            if (!confirm(`Voulez-vous vraiment supprimer la catégorie "${catName}" ?`)) return;
+
+            categories = categories.filter(c => c !== catName);
+            showCategorySuccess(`Catégorie "${catName}" supprimée`);
+            renderCategories();
+        }
+
+        // Close modal on outside click
+        document.getElementById('productModal')?.addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        document.addEventListener('DOMContentLoaded', loadAllProducts);
+    </script>
+</body>
+</html>
